@@ -25,7 +25,7 @@
     rot = rotT = restRot(); layoutFan();
     // 부채는 옆으로 끌어 돌린다. 손을 떼면 미끄러지다 멈춘다.
     let on = false, sx = 0, r0 = 0;
-    fan.addEventListener('pointerdown', e => { if (e.button || home.classList.contains('fresh')) return; on = true; dragged = false; sx = e.clientX; r0 = rotT; });
+    fan.addEventListener('pointerdown', e => { if (APP.phone?.matches || e.button || home.classList.contains('fresh')) return; on = true; dragged = false; sx = e.clientX; r0 = rotT; });
     window.addEventListener('pointermove', e => {
       if (!on) return; const dx = e.clientX - sx; if (Math.abs(dx) > 8) { dragged = true; home.classList.add('grabbing'); }
       if (dragged) { rotT = APP.clamp(r0 - dx / (cards[0].offsetWidth * .82), 0, P.length - 1); spin(); }
@@ -128,6 +128,11 @@
       `<button class="p-prev" aria-label="이전 작품"${i ? '' : ' disabled style="visibility:hidden"'}>←</button>` +
       `<span class="p-count">${i + 1} / ${P.length}</span>` +
       `<button class="p-next">${last ? '결과 분석 →' : '다음 →'}</button></footer>`;
+    if (APP.phone?.matches) {
+      const help = $('.p-help', root);
+      help.textContent = '설명';
+      help.setAttribute('aria-label', '설명 다시 보기');
+    }
     $('.p-home', root).addEventListener('click', goHome);
     $('.p-prev', root).addEventListener('click', () => go(i - 1));
     $('.p-next', root).addEventListener('click', () => last ? (APP.openWrap ? APP.openWrap() : goHome()) : go(i + 1));
@@ -147,7 +152,7 @@
     unseen: (T, w, h, art) => {
       const bs = art.querySelectorAll('.chips .chip'); if (!bs.length) return { x: w / 2, y: h / 2 };
       const k = Math.floor(T / 3.2) % 2, b = bs[k ? 0 : bs.length - 1], o = bs[k ? bs.length - 1 : 0], q = (T % 3.2) / 3.2, ar = art.getBoundingClientRect();
-      const c = e => { const r = e.getBoundingClientRect(); return [r.left - ar.left + r.width / 2, r.top - ar.top + r.height / 2]; };
+      const c = e => { const r = e.getBoundingClientRect(); if (APP.phone?.matches) return [(r.left - ar.left + r.width / 2) * w / ar.width, (r.top - ar.top + r.height / 2) * h / ar.height]; return [r.left - ar.left + r.width / 2, r.top - ar.top + r.height / 2]; };
       const A = T < 3.2 ? [w * .6, h * .6] : c(o), B = c(b), e = sm(Math.min(1, q / .35));
       return { x: A[0] + (B[0] - A[0]) * e, y: A[1] + (B[1] - A[1]) * e, down: q > .38 && q < .5, tap: q > .38 && q < .5 ? b : null };
     },
@@ -160,6 +165,8 @@
       '<svg class="pi-hand" viewBox="0 0 24 24"><path d="M4 2l15 11h-8l-3.5 8z" fill="#111214" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
     host.appendChild(mini);
     const art = $('.p-art', mini), hand = $('.pi-hand', mini), ctx = APP.makeCtx(mini, p), fn = DEMO[p.id];
+    // Keep the demo canvas and its simulated pointer in local coordinates.
+    if (APP.phone?.matches) ctx.size = () => ({ w: art.clientWidth, h: art.clientHeight });
     ctx.restart = () => { };
     try { p.mount(ctx); } catch (e) { console.error(e); }
     const ev = (type, x, y, down) => { const r = art.getBoundingClientRect(); art.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: 'mouse', pointerId: 1, isPrimary: true, clientX: r.left + x, clientY: r.top + y, buttons: down ? 1 : 0 })); };
@@ -170,7 +177,7 @@
       if (!t0) t0 = t; const T = (t - t0) / 1000;
       if (!gated && T > .8) { gated = true; const b = art.querySelector('.gate button'); if (b) b.click(); }
       if (T < 1.3) return;
-      const s = fn(T - 1.3, r.width, r.height, art), ox = art.offsetLeft, oy = art.offsetTop;
+      const s = APP.phone?.matches ? fn(T - 1.3, art.clientWidth, art.clientHeight, art) : fn(T - 1.3, r.width, r.height, art), ox = art.offsetLeft, oy = art.offsetTop;
       hand.style.transform = `translate(${ox + s.x}px,${oy + s.y}px) scale(${s.down ? .82 : 1})`; hand.style.opacity = 1;
       if (s.down && !was) ev('pointerdown', s.x, s.y, true);
       ev('pointermove', s.x, s.y, !!s.down);
@@ -217,14 +224,23 @@
       };
       const row = (k, v) => `<div><b>${k}</b>${esc(v)}</div>`;
       const side = h => `<div class="pi-side"><div class="pi-txt">${h}</div></div>`;
+      const how = APP.phone?.matches ? t.how.map(line => line
+        .replace('원 위에 마우스를 올리고 아래 파란 바다 쪽으로 내립니다. 누를 필요는 없습니다.', '원에 손가락을 대고 파란 바다 쪽으로 끌어내립니다.')
+        .replace('위쪽 버튼를', '위쪽 버튼을')
+        .replace('마우스를 점 위로 지나가게 합니다.', '손가락으로 점을 문지릅니다.')
+        .replace('마우스가 윗줄에서는 사탕, 아랫줄에서는 고기로 바뀝니다.', '윗줄을 터치하면 사탕이, 아랫줄을 터치하면 고기가 나타납니다.')
+        .replace('점 위에 마우스를 올리면', '점을 터치하면')
+        .replace('세로 줄 위에 마우스를 올립니다.', '세로줄을 터치하거나 좌우로 천천히 밀어 봅니다.')
+        .replaceAll('마우스를', '손가락을')) : t.how;
       const pages = [
         fig('intro', false) + side(`<h3>무엇을 보나요</h3>${t.what.map(x => `<p>${esc(x)}</p>`).join('')}<h3>왜 보나요</h3><p>${esc(t.why)}</p>`),
-        `<div class="pi-fig pi-livebox" style="background:${p.color}"></div>` + side(`<h3>어떻게 하나요</h3><img class="pi-thumb" src="img/how_${p.id}.png" alt="" onerror="this.remove()"><ol>${t.how.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`),
+        `<div class="pi-fig pi-livebox" style="background:${p.color}"></div>` + side(`<h3>어떻게 하나요</h3><img class="pi-thumb" src="img/how_${p.id}.png" alt="" onerror="this.remove()"><ol>${how.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`),
         fig('made', false) + side(`<h3>어떻게 만들었나요</h3><div class="pi-rows">${row('자료', m.data)}${row('방법', m.method)}${row('정보과학', CS[p.id] || '')}${row('결과', m.result)}${row('한계', m.limit)}</div>${evi}`),
       ];
       box.innerHTML = `<div class="pi-card"><div class="pi-top"><span class="pi-step">${i + 1} / ${P.length}</span><h2>${esc(p.title.join(' '))}</h2><span class="pi-dots"></span></div><div class="pi-page"></div></div>`;
       const goEl = document.createElement('p'); goEl.className = 'pi-go';
       goEl.innerHTML = '<button class="pi-prev">← 이전</button><button class="pi-ok"></button><button class="pi-skip">이 설명 건너뛰기</button>';
+      if (APP.phone?.matches) $('.pi-skip', goEl).textContent = '건너뛰기';
       root.appendChild(box);
       const card = $('.pi-card', box), page = $('.pi-page', box);
       let pg = 0, stopLive = null; const kill = () => { if (stopLive) { stopLive(); stopLive = null; } };
@@ -248,7 +264,8 @@
       $('.pi-skip', goEl).addEventListener('click', done);
       box.addEventListener('click', e => { if (e.target === box) done(); });
       card.addEventListener('pointermove', e => { const r = card.getBoundingClientRect(); card.style.setProperty('--mx', ((e.clientX - r.left) / r.width - .5).toFixed(3)); card.style.setProperty('--my', ((e.clientY - r.top) / r.height - .5).toFixed(3)); });
-      fit(); show(); $('.pi-ok', goEl).focus({ preventScroll: true });
+      if (!APP.phone?.matches) fit();
+      show(); $('.pi-ok', goEl).focus({ preventScroll: true });
     };
     $('.p-help', root).addEventListener('click', intro);
     intro();
@@ -260,6 +277,11 @@
     if (cur && cur.i === i) return;
     const my = ++token, p = P[i];
     dropCover();
+    if (APP.phone?.matches && cards[i]) {
+      const el = cards[i];
+      fan.scrollTo({left: el.offsetLeft - (fan.clientWidth - el.offsetWidth) / 2,
+        behavior: cur || APP.reduced ? 'instant' : 'smooth'});
+    }
     if (cur || APP.reduced || !cards[i]) { flood.classList.remove('on'); mount(i); return; }
     // 1. 색이 왼쪽에서 밀려오고, 고른 포스터가 가운데로 돈다.
     const el = cards[i]; home.classList.add('leaving'); el.classList.add('picked');

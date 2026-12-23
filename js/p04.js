@@ -45,24 +45,26 @@ APP.register({
       const c = inside ? cell(mx, my) : -1; if (c >= 0) { want[c] = 1; say(c); }
       sx += (mx - sx) * .3; sy += (my - sy) * .3;
       g.clearRect(0, 0, w, h);
+      const phone = APP.phone?.matches, compact = phone && rh < 145;
+      const label = (text, x, y) => phone ? g.fillText(text, x, y, Math.max(1, cw - 3)) : g.fillText(text, x, y);
       for (let r = 0; r < 2; r++) {
-        g.globalAlpha = 1; g.fillStyle = ink; g.font = '800 20px ' + SANS; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(TASTE[r], 0, top + r * rh + 4);
+        g.globalAlpha = 1; g.fillStyle = ink; g.font = (compact ? '800 14px ' : '800 20px ') + SANS; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(TASTE[r], 0, top + r * rh + 4);
         g.globalAlpha = .25; g.fillRect(0, top + r * rh, w, 2);
         for (let i = 0; i < NG; i++) {
-          const id = r * NG + i, gr = groups[i], x0 = i * cw, y0 = top + r * rh + 34, k = gr.k[r];
+          const id = r * NG + i, gr = groups[i], x0 = i * cw, y0 = top + r * rh + (compact ? 21 : 34), k = gr.k[r];
           seen[id] += (want[id] - seen[id]) * .12; const v = seen[id];
-          g.globalAlpha = 1; g.fillStyle = ink; g.textAlign = 'center'; g.font = '700 ' + Math.round(clamp(cw * .13, 16, 22)) + 'px ' + SANS; g.fillText(gr.name, x0 + cw / 2, y0);
-          const cols = gr.n > 12 ? 6 : gr.n > 4 ? 4 : gr.n, rows = Math.ceil(gr.n / cols), d = Math.min((cw - 20) / Math.max(cols, 4), (rh - 100) / Math.max(rows, 3)), rr = d * .38;
-          const gx = x0 + (cw - cols * d) / 2, gy = y0 + 34;
+          g.globalAlpha = 1; g.fillStyle = ink; g.textAlign = 'center'; g.font = '700 ' + Math.round(clamp(cw * .13, phone ? 12 : 16, 22)) + 'px ' + SANS; label(gr.name, x0 + cw / 2, y0);
+          const cols = gr.n > 12 ? 6 : gr.n > 4 ? 4 : gr.n, rows = Math.ceil(gr.n / cols), d = phone ? Math.max(.5, Math.min((cw - 6) / Math.max(cols, 4), (rh - (compact ? 60 : 100)) / Math.max(rows, 3))) : Math.min((cw - 20) / Math.max(cols, 4), (rh - 100) / Math.max(rows, 3)), rr = d * .38;
+          const gx = x0 + (cw - cols * d) / 2, gy = y0 + (compact ? 16 : 34);
           for (let j = 0; j < gr.n; j++) {
             const px = gx + (j % cols) * d + d / 2, py = gy + Math.floor(j / cols) * d + d / 2, on = j < k, a = clamp(v * (gr.n + 4) - j, 0, 1);
             g.lineWidth = Math.max(1.5, rr * .22); g.strokeStyle = ink; g.globalAlpha = .28 + .72 * a; g.beginPath(); g.arc(px, py, rr, 0, TAU); g.stroke();
             if (on && a > 0) { g.globalAlpha = a; g.fillStyle = ink; g.beginPath(); g.arc(px, py, rr * a, 0, TAU); g.fill(); g.globalAlpha = 1; APP.ball(g, px, py, rr * a); }
             else if (!on && a > .5) { g.globalAlpha = a; g.strokeStyle = RED; g.lineWidth = Math.max(2, rr * .3); g.beginPath(); g.moveTo(px - rr * .6, py - rr * .6); g.lineTo(px + rr * .6, py + rr * .6); g.stroke(); }
           }
-          g.globalAlpha = v; g.fillStyle = k ? ink : RED; g.font = '800 ' + Math.round(clamp(cw * .12, 16, 21)) + 'px ' + SANS;
-          g.fillText(k === 0 ? '못 느낀다' : k + ' / ' + gr.n, x0 + cw / 2, gy + rows * d + 8);
-          if (v < .5) { g.globalAlpha = .5 * (1 - v * 2); g.fillStyle = ink; g.font = '800 34px ' + SANS; g.fillText('?', x0 + cw / 2, gy + rows * d + 4); }
+          g.globalAlpha = v; g.fillStyle = k ? ink : RED; g.font = '800 ' + Math.round(clamp(cw * .12, phone ? 12 : 16, 21)) + 'px ' + SANS;
+          label(k === 0 ? '못 느낀다' : k + ' / ' + gr.n, x0 + cw / 2, gy + rows * d + (compact ? 2 : 8));
+          if (v < .5) { g.globalAlpha = .5 * (1 - v * 2); g.fillStyle = ink; g.font = (compact ? '800 16px ' : '800 34px ') + SANS; g.fillText('?', x0 + cw / 2, gy + rows * d + 4); }
         }
       }
       g.globalAlpha = 1;

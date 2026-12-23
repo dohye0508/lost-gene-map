@@ -32,7 +32,7 @@ APP.register({
       L: ['Leu', '류신'], K: ['Lys', '라이신'], M: ['Met', '메싸이오닌'], F: ['Phe', '페닐알라닌'], P: ['Pro', '프롤린'], S: ['Ser', '세린'], T: ['Thr', '트레오닌'], W: ['Trp', '트립토판'], Y: ['Tyr', '타이로신'], V: ['Val', '발린'] };
     // 구슬 색은 아미노산의 성질: 물을 싫어함, 물을 좋아함, 산성, 염기성
     const KIND = a => 'AVLIMFWPG'.includes(a) ? '#FFD23F' : 'DE'.includes(a) ? '#FF7A66' : 'KRH'.includes(a) ? '#C3B3FF' : '#86D9FF';
-    ctx.hint('마우스를 오른쪽으로 옮기기');
+    ctx.hint(APP.phone?.matches ? '오른쪽으로 밀기' : '마우스를 오른쪽으로 옮기기');
 
     const read = ctx.el('div', '', '<div class="big"></div><div class="cap"></div>');
     const big = read.firstChild, cap = read.lastChild;
@@ -56,8 +56,9 @@ APP.register({
       lo = rx / p - 2.5; hi = Math.max(lo, Math.min(NB - rx / p + 2.5, lim + rx / p * .45));
     }
     function layout(w, h) {
-      cv.fit(); const top = Math.max(read.offsetTop + read.offsetHeight, 100) + 34; mapY = h - 40; rx = w / 2;
-      p = clamp(Math.min(w / 40, (mapY - top) / 18.2), 9, 24); sh = 8 * p; S = 9 * p;
+      cv.fit(); const short = APP.phone?.matches && h < 350;
+      const top = short ? 69 : Math.max(read.offsetTop + read.offsetHeight, 100) + 34; mapY = h - 40; rx = w / 2;
+      p = clamp(Math.min(w / 40, (mapY - top) / 18.2), short ? 4 : 9, 24); sh = 8 * p; S = 9 * p;
       yD = top + sh / 2; yM = yD + sh / 2 + .66 * S; yA = yM + .36 * S + p * 2.1;
       oc.width = Math.round(w * cv.dpr); oc.height = Math.round(sh * cv.dpr);
       limits(); tpos = clamp(tpos, lo, hi); if (!pos) pos = tpos = lo;

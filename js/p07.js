@@ -43,7 +43,10 @@ APP.register({
       const g = cv.g, w = cv.w, h = cv.h; if (!w || !L) return;
       if (auto) { if (!t0) t0 = t; const u = (t - t0 - 500) / 2600; if (u >= 1) auto = false; else if (u >= 0) say(Math.floor(u * NG)); }
       g.clearRect(0, 0, w, h);
-      bands.forEach((b, bi) => { g.fillStyle = BC[bi % 3]; g.font = '800 21px ' + SANS; g.textAlign = 'left'; g.textBaseline = 'bottom'; g.fillText(b.label, b.x, L.top - 10); g.fillRect(b.x, L.top - 7, b.w - 3, 5); });
+      bands.forEach((b, bi) => { g.fillStyle = BC[bi % 3]; g.font = '800 21px ' + SANS; g.textAlign = 'left'; g.textBaseline = 'bottom'; if (APP.phone?.matches) {
+        g.font = '800 14px ' + SANS;
+        g.fillText(['냄새·맛', '털·피부', '선행 연구'][bi], b.x, L.top - 10, Math.max(1, b.w + 4));
+      } else g.fillText(b.label, b.x, L.top - 10); g.fillRect(b.x, L.top - 7, b.w - 3, 5); });
       for (let j = 0; j < NG; j++) for (let r = 0; r < NR; r++) {
         const v = st(genes[j], rows[r]), x = L.xs[j], y = L.top + r * L.ch;
         g.globalAlpha = hov < 0 || hov === j ? 1 : .6;
