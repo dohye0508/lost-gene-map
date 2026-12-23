@@ -422,18 +422,23 @@ i{font-style:italic}
 .sp-s{position:absolute;left:0;right:0;bottom:9vh;text-align:center;color:#fff;font-size:clamp(18px,1.6vw,26px);font-weight:600;opacity:0}
 #splash.go .sp-s{animation:rise .6s cubic-bezier(.2,.7,.2,1) 2.45s both}
 
-/* ---------- 첫 화면: 어두운 심해, 자수정 동굴 ---------- */
-.sp-g{inset:-14% 0 0 0!important;background:linear-gradient(180deg,rgba(255,255,255,0) 0%,#6B4BB8 7%,#2A1259 16%,#12062E 34%,#07031A 62%,#010006 100%)!important;overflow:hidden}
-.sp-g::before{content:"";position:absolute;left:50%;top:54%;width:130vmin;height:130vmin;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(150,90,255,.42),rgba(90,40,200,.16) 45%,rgba(60,20,140,0));animation:spGlow 3.6s ease-in-out infinite alternate;pointer-events:none}
-@keyframes spGlow{from{opacity:.55;scale:.92}to{opacity:1;scale:1.06}}
-.sp-g::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 30%,rgba(0,0,6,.78) 100%);pointer-events:none}
-.sp-rays{position:absolute;inset:10% -30% 0 -30%;background:repeating-linear-gradient(100deg,rgba(170,130,255,0) 0 90px,rgba(170,130,255,.07) 130px,rgba(170,130,255,0) 230px);-webkit-mask-image:linear-gradient(180deg,#000 0,transparent 70%);mask-image:linear-gradient(180deg,#000 0,transparent 70%);animation:spRay 11s ease-in-out infinite alternate;mix-blend-mode:screen}
-@keyframes spRay{from{transform:translateX(-4%) skewX(-3deg)}to{transform:translateX(4%) skewX(3deg)}}
-.sp-g u{position:absolute;left:var(--x);width:var(--w);height:var(--h);clip-path:polygon(50% 0,100% 20%,84% 100%,16% 100%,0 20%);background:linear-gradient(97deg,#12052B 0%,#3B1680 26%,#8A52E6 44%,#E2CCFF 50%,#6A32C8 56%,#2A0F60 76%,#0C0420 100%);filter:brightness(var(--l)) drop-shadow(0 0 22px rgba(150,90,255,.55));animation:spShine 4.5s ease-in-out var(--d) infinite alternate;text-decoration:none}
-.sp-g u.b{bottom:-3vh;transform-origin:50% 100%;transform:rotate(var(--r))}
-.sp-g u.t{top:10%;transform-origin:50% 0;transform:rotate(calc(180deg + var(--r)));opacity:.8}
-@keyframes spShine{from{filter:brightness(calc(var(--l)*.7)) drop-shadow(0 0 14px rgba(150,90,255,.35))}to{filter:brightness(calc(var(--l)*1.25)) drop-shadow(0 0 30px rgba(190,140,255,.8))}}
-.sp-g b{position:absolute;left:var(--x);bottom:-20px;width:var(--s);height:var(--s);border-radius:50%;background:#E9DAFF;box-shadow:0 0 10px 3px rgba(180,130,255,.8);opacity:.75;animation:spBub 9s linear var(--d) infinite}
-@keyframes spBub{to{transform:translate(30px,-112vh)}}
-.sp-t{text-shadow:0 0 34px rgba(170,120,255,.85),0 6px 50px rgba(60,20,140,.9);z-index:1}
-.sp-s{z-index:1;color:#DCCBFF}
+/* ---------- 첫 화면: 어두운 자수정 동굴. 네온 보라와 자홍, 각진 결정 ---------- */
+.sp-g{inset:-14% 0 0 0!important;background:linear-gradient(180deg,rgba(255,255,255,0) 0%,#7A2BD0 6%,#1C0640 15%,#0A0220 40%,#05010F 100%)!important;overflow:hidden}
+.sp-g::before{content:"";position:absolute;left:50%;top:56%;width:150vmin;height:150vmin;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(226,75,255,.5),rgba(110,40,230,.22) 42%,rgba(40,10,120,0));animation:spGlow 2.8s ease-in-out infinite alternate;pointer-events:none}
+@keyframes spGlow{from{opacity:.5;scale:.9}to{opacity:1;scale:1.08}}
+.sp-g::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 56%,rgba(0,0,0,0) 34%,rgba(3,0,10,.86) 100%);pointer-events:none}
+.sp-rays{position:absolute;left:50%;top:56%;width:260vmax;height:260vmax;translate:-50% -50%;background:repeating-conic-gradient(from 0deg,rgba(226,110,255,0) 0deg 9deg,rgba(226,110,255,.13) 11deg,rgba(120,90,255,0) 14deg 22deg,rgba(90,140,255,.09) 24deg,rgba(90,140,255,0) 27deg 36deg);-webkit-mask-image:radial-gradient(closest-side,#000 0,rgba(0,0,0,.5) 30%,transparent 62%);mask-image:radial-gradient(closest-side,#000 0,rgba(0,0,0,.5) 30%,transparent 62%);animation:spSpin 60s linear infinite;mix-blend-mode:screen}
+@keyframes spSpin{to{rotate:360deg}}
+.sp-gem{position:absolute;left:50%;top:56%;height:74vh;translate:-50% -50%;opacity:.5;filter:drop-shadow(0 0 60px rgba(226,75,255,.9)) drop-shadow(0 0 140px rgba(120,60,255,.7));animation:spGem 5s ease-in-out infinite alternate}
+@keyframes spGem{from{transform:translateY(-1.5vh) rotate(-2deg);opacity:.42}to{transform:translateY(1.5vh) rotate(2deg);opacity:.6}}
+.sp-g u{position:absolute;left:var(--x);width:var(--w);height:var(--h);text-decoration:none;animation:spShine 3.6s ease-in-out var(--d) infinite alternate}
+.sp-g u.m{background:linear-gradient(96deg,#1A0333 0%,#7A1FB8 28%,#FF6BF2 47%,#FFE3FF 51%,#B02BE0 57%,#3A0A70 78%,#0D0220 100%);--g:rgba(255,90,240,.75)}
+.sp-g u.v{background:linear-gradient(96deg,#10032E 0%,#4A1CB0 28%,#A47BFF 47%,#EFE6FF 51%,#6A35E0 57%,#250B6A 78%,#08021C 100%);--g:rgba(150,110,255,.75)}
+.sp-g u.b{clip-path:polygon(50% 0,100% 18%,86% 100%,14% 100%,0 18%);bottom:-3vh;transform-origin:50% 100%;transform:rotate(var(--r))}
+.sp-g u.t{clip-path:polygon(14% 0,86% 0,100% 82%,50% 100%,0 82%);top:11%;transform-origin:50% 0;transform:rotate(var(--r))}
+.sp-g u.b:not(.m):not(.v),.sp-g u.t:not(.m):not(.v){background:linear-gradient(96deg,#040A2E 0%,#1B3FC0 28%,#5FB4FF 47%,#E3F3FF 51%,#2B62E6 57%,#0B1E70 78%,#02061C 100%);--g:rgba(80,150,255,.75)}
+@keyframes spShine{from{filter:brightness(.6) drop-shadow(0 0 10px var(--g))}to{filter:brightness(1.25) drop-shadow(0 0 28px var(--g))}}
+.sp-g s{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);text-decoration:none;background:#fff;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);filter:drop-shadow(0 0 8px #F29BFF);animation:spTw 2.2s ease-in-out var(--d) infinite alternate}
+@keyframes spTw{from{opacity:0;scale:.3;rotate:0deg}to{opacity:.95;scale:1;rotate:45deg}}
+.sp-t{text-shadow:0 0 18px rgba(255,190,255,.95),0 0 60px rgba(226,75,255,.95),0 0 120px rgba(110,50,255,.9);z-index:1}
+.sp-s{z-index:1;color:#E9D4FF}

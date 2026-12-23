@@ -70,7 +70,7 @@
   const B3 = 'img/b3d/', seq = (n, c) => Array.from({ length: c }, (_, i) => { const im = new Image(); im.src = B3 + n + '_' + String(i).padStart(2, '0') + '.png'; return im; });
   const one = n => { const im = new Image(); im.src = B3 + n + '.png'; return im; }, ok = im => im && im.complete && im.naturalWidth > 0;
   let IM = null;
-  const load = () => IM || (IM = { wt: Array.from({ length: 13 }, (_, i) => seq('whale_t' + String(i).padStart(2, '0'), 6)), jelly: seq('jelly', 12), seal: seq('seal', 8), land: [seq('q_cow', 24), seq('q_horse', 24), seq('q_zebra', 24)], fish: seq('fish', 8), gok: seq('gene_ok', 8), gbad: seq('gene_bad', 8), q: seq('qmark', 12), kelp: seq('kelp', 12),
+  const load = () => IM || (IM = { wt: Array.from({ length: 13 }, (_, i) => seq('whale_t' + String(i).padStart(2, '0'), 6)), jelly: seq('jelly', 12), seal: seq('seal', 8), land: ['cow', 'horse', 'zebra', 'pig', 'sheep', 'llama', 'pug'].map(n => seq('q_' + n, 24)), fish: seq('fish', 8), gok: seq('gene_ok', 8), gbad: seq('gene_bad', 8), q: seq('qmark', 12), kelp: seq('kelp', 12),
     far: [one('rock_far_dark'), one('rock_far_lit')], near: [one('rock_near_dark'), one('rock_near_lit')] });
 
   // 소리: 톱니파 세 개를 겹치고 필터를 천천히 열어 금관처럼 부풀게 한다
@@ -247,7 +247,7 @@
     function rise(t) {                                 // 카메라가 물 밖으로 올라온다: 수면이 위에서 아래로 지나가고 고래가 뛰어오른다
       const T = t - ts, U = Math.min(w, hh), e = eio(clamp(T / 4200, 0, 1)), sY = e * hh * 1.25;
       shore(t);
-      if (e > .55) for (let i = 0; i < 7; i++) { const x = ((rnd(i + 11) * w + t * .03 * (.6 + rnd(i))) % (w + 200)) - 100; spr(I.land[i % 3], t * .014 + i * 1.3, x, hh * (.69 + rnd(i + 2) * .06), U * .15, true, clamp((e - .55) * 4, 0, 1)); }
+      if (e > .55) for (let i = 0; i < 7; i++) { const x = ((rnd(i + 11) * w + t * .03 * (.6 + rnd(i))) % (w + 200)) - 100; spr(I.land[i % 7], t * .014 + i * 1.3, x, hh * (.69 + rnd(i + 2) * .06), U * .15, true, clamp((e - .55) * 4, 0, 1)); }
       if (sY < hh) { g.save(); g.beginPath(); g.rect(0, sY, w, hh - sY); g.clip(); g.translate(0, sY); const ok6 = k; k = 6; back(t); front(t); k = ok6; g.restore(); }
       for (let i = 0; i < 5; i++) {                     // 뛰어오르는 고래와 물보라
         const t0 = 900 + i * 260, v = clamp((T - t0) / 1700, 0, 1), x0 = w * (.12 + i * .19), x = x0 + v * w * .1, hY = Math.min(sY, hh * .86);
@@ -273,7 +273,7 @@
       if (!(im && im.complete && im.naturalWidth)) { whale(x, y, s, c < 0 ? -1 : 1); return c < 0 ? -1 : 1; }
       g.save(); g.translate(x, y); g.rotate(o.pit); g.drawImage(im, -1.45 * s, -.72 * s, 2.9 * s, 1.45 * s); g.restore(); return c < 0 ? -1 : 1;
     }
-    function animal(sp, i, x, y, s, t) { const kd = kind(sp); if (kd === 2) whale(x, y, s * .62, 1); else if (kd === 1) spr(I.seal, t * .008 + i, x, y, s * .8); else spr(I.land[i % 3], t * .014 + i * .37, x, y, s * 1.2, true); }
+    function animal(sp, i, x, y, s, t) { const kd = kind(sp); if (kd === 2) whale(x, y, s * .62, 1); else if (kd === 1) spr(I.seal, t * .008 + i, x, y, s * .8); else spr(I.land[i % 7], t * .014 + i * .37, x, y, s * 1.2, true); }
     function frame(t) {
       raf = requestAnimationFrame(frame); const dt = Math.min(50, t - last || 16); last = t; const T = t - ts, U = Math.min(w, hh);
       lx += (mx - lx) * .12; ly += (my - ly) * .12;

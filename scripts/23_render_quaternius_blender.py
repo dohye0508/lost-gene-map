@@ -3,19 +3,24 @@
 -------------------------------
 Quaternius의 LowPoly Animated Animals(CC0, https://quaternius.itch.io/lowpoly-animated-animals)에 들어 있는
 걷기 동작을 옆에서 본 그림 24장으로 그린다. 모형과 동작은 그대로 쓰고 조명과 카메라만 맞춘다.
-실행: blender -b -P scripts/23_render_quaternius_blender.py -- assets/quaternius web/img/b3d
+실행: blender -b --disable-autoexec -P scripts/23_render_quaternius_blender.py -- assets/quaternius web/img/b3d
 """
 import bpy, math, sys, os
 from mathutils import Vector
 a = sys.argv[sys.argv.index("--") + 1:]; src, out = os.path.abspath(a[0]), os.path.abspath(a[1])
 N = 24   # 동작 전체를 똑같은 간격으로 나눈다
-for name in ["Cow", "Horse", "Zebra"]:   # 걷기 동작이 들어 있는 세 종
+for name in (a[2:] or ["Cow", "Horse", "Zebra", "Pig", "Sheep", "Llama", "Pug"]):   # 돼지, 양, 라마, 퍼그는 FBX에 걷기가 빠져 있어 묶음의 .blend에서 읽는다
     bpy.ops.wm.read_factory_settings(use_empty=True); scn = bpy.context.scene
     scn.render.engine = "CYCLES"; scn.cycles.samples = 32; scn.cycles.device = "CPU"; scn.cycles.use_denoising = False
     scn.render.film_transparent = True; scn.view_settings.view_transform = "Standard"
     scn.render.image_settings.file_format = "PNG"; scn.render.image_settings.color_mode = "RGBA"
     w = bpy.data.worlds.new("w"); scn.world = w; w.use_nodes = True; bg = w.node_tree.nodes["Background"]; bg.inputs[0].default_value = (0.8, 0.9, 1, 1); bg.inputs[1].default_value = 0.55
-    bpy.ops.import_scene.fbx(filepath=os.path.join(src, name + ".fbx"))
+    bl = os.path.join(src, "blends", name + ".blend")
+    if os.path.exists(bl):
+        with bpy.data.libraries.load(bl) as (frm, to): to.objects = list(frm.objects); to.actions = list(frm.actions)
+        for o in to.objects:
+            if o and o.type in ("MESH", "ARMATURE"): scn.collection.objects.link(o)
+    else: bpy.ops.import_scene.fbx(filepath=os.path.join(src, name + ".fbx"))
     arm = next((o for o in scn.objects if o.type == "ARMATURE"), None); meshes = [o for o in scn.objects if o.type == "MESH"]
     for m in bpy.data.materials:                      # 가져온 재질의 투명도가 0으로 들어오는 경우가 있어 불투명으로 맞춘다
         if m.use_nodes:
@@ -26,7 +31,7 @@ for name in ["Cow", "Horse", "Zebra"]:   # 걷기 동작이 들어 있는 세 �
                     al.default_value = 1.0
             print("MAT", name, m.name)
     acts = [x.name for x in bpy.data.actions]; print("ACTIONS", name, acts)
-    walk = next((x for x in bpy.data.actions if "walk" in x.name.lower()), None)
+    walk = next((x for x in bpy.data.actions if x.name.lower().endswith("walk")), None)
     if arm and walk:
         if not arm.animation_data: arm.animation_data_create()
         arm.animation_data.action = walk
