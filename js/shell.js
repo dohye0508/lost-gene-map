@@ -21,7 +21,7 @@
     }).join('');
     cards = [...fan.querySelectorAll('.card')];
     let dragged = false;
-    cards.forEach(el => el.addEventListener('click', () => { if (!dragged && !home.classList.contains('fresh')) go(+el.dataset.i); }));
+    cards.forEach(el => el.addEventListener('click', () => { if (!dragged && !home.classList.contains('fresh') && !/^#\/\d/.test(location.hash)) go(+el.dataset.i); }));   // 이미 한 장을 골랐으면 다른 카드는 받지 않는다
     rot = rotT = restRot(); layoutFan();
     // 부채는 옆으로 끌어 돌린다. 손을 떼면 미끄러지다 멈춘다.
     let on = false, sx = 0, r0 = 0;

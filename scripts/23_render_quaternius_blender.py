@@ -34,6 +34,16 @@ for name in ["Cow", "Horse", "Zebra"]:   # 걷기 동작이 들어 있는 세 �
             if getattr(walk, "slots", None) and len(walk.slots): arm.animation_data.action_slot = walk.slots[0]
         except Exception as e: print("slot", e)
     f0, f1 = (walk.frame_range if walk else (1, 1)); print("RANGE", name, f0, f1, scn.render.fps)
+    if arm and walk:                                  # 동작 뒤쪽에 멈춰 서 있는 구간이 붙어 있으면 잘라 낸다
+        def pose(f):
+            scn.frame_set(f); bpy.context.view_layer.update(); return [c for pb in arm.pose.bones for c in pb.matrix.translation]
+        P = {f: pose(f) for f in range(int(f0), int(f1) + 1)}; dist = lambda a, b: max(abs(x - y) for x, y in zip(a, b))
+        L = int(f1)
+        while L > int(f0) + 4 and dist(P[L - 1], P[int(f1)]) < 1e-4: L -= 1
+        # 처음 자세로 돌아오는 가장 이른 프레임을 한 걸음 주기로 삼는다
+        ref = P[int(f0)]; span = max(dist(P[f], ref) for f in P) or 1
+        per = next((f for f in range(int(f0) + 6, L + 1) if dist(P[f], ref) < span * 0.04), L)
+        print("CYCLE", name, "moving until", L, "period ends", per); f1 = float(per)
     scn.frame_set(int(f0)); bpy.context.view_layer.update()
     dg = bpy.context.evaluated_depsgraph_get(); pts = []
     for o in meshes:

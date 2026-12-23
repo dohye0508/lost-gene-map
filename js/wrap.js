@@ -247,7 +247,7 @@
     function rise(t) {                                 // 카메라가 물 밖으로 올라온다: 수면이 위에서 아래로 지나가고 고래가 뛰어오른다
       const T = t - ts, U = Math.min(w, hh), e = eio(clamp(T / 4200, 0, 1)), sY = e * hh * 1.25;
       shore(t);
-      if (e > .55) for (let i = 0; i < 7; i++) { const x = ((rnd(i + 11) * w + t * .03 * (.6 + rnd(i))) % (w + 200)) - 100; spr(I.land[i % 3], t * .009 + i * 1.3, x, hh * (.69 + rnd(i + 2) * .06), U * .15, true, clamp((e - .55) * 4, 0, 1)); }
+      if (e > .55) for (let i = 0; i < 7; i++) { const x = ((rnd(i + 11) * w + t * .03 * (.6 + rnd(i))) % (w + 200)) - 100; spr(I.land[i % 3], t * .014 + i * 1.3, x, hh * (.69 + rnd(i + 2) * .06), U * .15, true, clamp((e - .55) * 4, 0, 1)); }
       if (sY < hh) { g.save(); g.beginPath(); g.rect(0, sY, w, hh - sY); g.clip(); g.translate(0, sY); const ok6 = k; k = 6; back(t); front(t); k = ok6; g.restore(); }
       for (let i = 0; i < 5; i++) {                     // 뛰어오르는 고래와 물보라
         const t0 = 900 + i * 260, v = clamp((T - t0) / 1700, 0, 1), x0 = w * (.12 + i * .19), x = x0 + v * w * .1, hY = Math.min(sY, hh * .86);
@@ -264,7 +264,7 @@
       const el = document.createElement('article'); el.className = 'w-paper img'; el.innerHTML = '<img src="img/report.png" alt="결과 보고서">';
       box.appendChild(el); requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add('on'); }));
     }
-    function animal(sp, i, x, y, s, t) { const kd = kind(sp); if (kd === 2) whale(x, y, s * .62, 1); else if (kd === 1) spr(I.seal, t * .008 + i, x, y, s * .8); else spr(I.land[i % 3], t * .009 + i * .37, x, y, s * 1.2, true); }
+    function animal(sp, i, x, y, s, t) { const kd = kind(sp); if (kd === 2) whale(x, y, s * .62, 1); else if (kd === 1) spr(I.seal, t * .008 + i, x, y, s * .8); else spr(I.land[i % 3], t * .014 + i * .37, x, y, s * 1.2, true); }
     function frame(t) {
       raf = requestAnimationFrame(frame); const dt = Math.min(50, t - last || 16); last = t; const T = t - ts, U = Math.min(w, hh);
       lx += (mx - lx) * .12; ly += (my - ly) * .12;
