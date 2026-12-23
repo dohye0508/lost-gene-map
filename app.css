@@ -153,9 +153,11 @@ i{font-style:italic}
   font-family:var(--serif);font-weight:900;font-size:clamp(26px,3vw,46px);padding:.5em 1.1em;background:#111214;color:#fff;border-radius:999px;
   box-shadow:0 0 0 10px rgba(245,184,12,.9),0 0 0 20px rgba(228,87,46,.55);animation:pulse 1.8s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 14px rgba(245,184,12,.9),0 0 0 30px rgba(228,87,46,.35)}}
-#home.fresh .card{opacity:.28;cursor:default}
+#home.fresh #fan{opacity:.28}   /* 카드마다가 아니라 묶음 전체를 한 번에 흐리게 해야 겹친 곳이 진해지지 않는다 */
+#home.fresh .card{cursor:default}
+#fan{transition:opacity .4s}
 #home.fresh .card:hover{--lift:0px}
-#home.fresh.leaving .card.picked{opacity:1}
+
 .card{transition:transform .3s cubic-bezier(.2,.7,.2,1),opacity .4s}
 
 /* ---------- 작품 앞 설명 ---------- */
@@ -419,12 +421,12 @@ i{font-style:italic}
 @keyframes seaLight{to{opacity:1}}
 #splash.go .sp-g{animation:spUp 1.25s cubic-bezier(.87,0,.13,1) .45s forwards}
 .sp-t{position:relative;font-family:var(--serif);font-weight:900;font-size:clamp(52px,9vw,150px);line-height:1.08;letter-spacing:-.02em;color:#fff;text-align:center;opacity:0}
-#splash.go .sp-t{animation:rise .7s cubic-bezier(.2,.7,.2,1) 1.25s both}
+#splash.go .sp-t{animation:seaLight 1.35s ease-out 1.7s both}   /* 배경이 밝아지는 것과 같은 때에 같이 나타난다 */
 #splash.out{transition:transform .95s cubic-bezier(.87,0,.13,1);transform:translateY(-100%)}
 @keyframes spUp{to{transform:none}}
 /* 처음 들어왔을 때만: 제목이 뜬 뒤 0.5초에 소리 안내 */
 .sp-s{position:absolute;left:0;right:0;bottom:9vh;text-align:center;color:#fff;font-size:clamp(18px,1.6vw,26px);font-weight:600;opacity:0}
-#splash.go .sp-s{animation:rise .6s cubic-bezier(.2,.7,.2,1) 2.45s both}
+#splash.go .sp-s{animation:seaLight 1.1s ease-out 2.2s both}
 .sp-t{text-shadow:0 0 14px rgba(225,205,255,.4),0 0 46px rgba(140,100,255,.34);z-index:1}
 .sp-s{z-index:1;color:#E9D4FF}
 @media(max-width:600px){.sp-s{padding:0 18px;word-break:keep-all}}
