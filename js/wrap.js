@@ -262,8 +262,8 @@
     function sheet() {                                 // A0 포스터가 아래에서 올라와 결과를 보고한다
       st.paper = true; if (snd) snd.whoosh();
       const el = document.createElement('a'); el.className = 'w-paper img';
-      el.href = 'report.pdf?v=135'; el.target = '_blank'; el.rel = 'noopener'; el.title = '연구 포스터 PDF 확대 보기';
-      el.innerHTML = '<img src="img/poster.webp?v=135" alt="해양 포유류의 잃어버린 유전자 지도 연구 포스터 · PDF 확대 보기">';
+      el.href = 'report.pdf?v=136'; el.target = '_blank'; el.rel = 'noopener'; el.title = '연구 포스터 PDF 확대 보기';
+      el.innerHTML = '<img src="img/poster.webp?v=136" alt="해양 포유류의 잃어버린 유전자 지도 연구 포스터 · PDF 확대 보기">';
       el.addEventListener('click', e => e.stopPropagation());
       box.appendChild(el); requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add('on'); }));
     }
