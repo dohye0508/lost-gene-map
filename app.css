@@ -425,7 +425,7 @@ i{font-style:italic}
 /* 처음 들어왔을 때만: 제목이 뜬 뒤 0.5초에 소리 안내 */
 .sp-s{position:absolute;left:0;right:0;bottom:9vh;text-align:center;color:#fff;font-size:clamp(18px,1.6vw,26px);font-weight:600;opacity:0}
 #splash.go .sp-s{animation:rise .6s cubic-bezier(.2,.7,.2,1) 2.45s both}
-.sp-t{text-shadow:0 0 18px rgba(255,190,255,.95),0 0 60px rgba(226,75,255,.95),0 0 120px rgba(110,50,255,.9);z-index:1}
+.sp-t{text-shadow:0 0 14px rgba(225,205,255,.4),0 0 46px rgba(140,100,255,.34);z-index:1}
 .sp-s{z-index:1;color:#E9D4FF}
 @media(max-width:600px){.sp-s{padding:0 18px;word-break:keep-all}}
 @media(max-height:490px) and (orientation:landscape){.sp-t{font-size:min(9vw,23vh)}.sp-s{bottom:6vh}}
