@@ -1,0 +1,55 @@
+"""
+23_render_quaternius_blender.py
+-------------------------------
+Quaternius의 LowPoly Animated Animals(CC0, https://quaternius.itch.io/lowpoly-animated-animals)에 들어 있는
+걷기 동작을 옆에서 본 그림 24장으로 그린다. 모형과 동작은 그대로 쓰고 조명과 카메라만 맞춘다.
+실행: blender -b -P scripts/23_render_quaternius_blender.py -- assets/quaternius web/img/b3d
+"""
+import bpy, math, sys, os
+from mathutils import Vector
+a = sys.argv[sys.argv.index("--") + 1:]; src, out = os.path.abspath(a[0]), os.path.abspath(a[1])
+N = 24   # 동작 전체를 똑같은 간격으로 나눈다
+for name in ["Cow", "Horse", "Zebra"]:   # 걷기 동작이 들어 있는 세 종
+    bpy.ops.wm.read_factory_settings(use_empty=True); scn = bpy.context.scene
+    scn.render.engine = "CYCLES"; scn.cycles.samples = 32; scn.cycles.device = "CPU"; scn.cycles.use_denoising = False
+    scn.render.film_transparent = True; scn.view_settings.view_transform = "Standard"
+    scn.render.image_settings.file_format = "PNG"; scn.render.image_settings.color_mode = "RGBA"
+    w = bpy.data.worlds.new("w"); scn.world = w; w.use_nodes = True; bg = w.node_tree.nodes["Background"]; bg.inputs[0].default_value = (0.8, 0.9, 1, 1); bg.inputs[1].default_value = 0.55
+    bpy.ops.import_scene.fbx(filepath=os.path.join(src, name + ".fbx"))
+    arm = next((o for o in scn.objects if o.type == "ARMATURE"), None); meshes = [o for o in scn.objects if o.type == "MESH"]
+    for m in bpy.data.materials:                      # 가져온 재질의 투명도가 0으로 들어오는 경우가 있어 불투명으로 맞춘다
+        if m.use_nodes:
+            for n in m.node_tree.nodes:
+                if n.type == "BSDF_PRINCIPLED":
+                    al = n.inputs["Alpha"]
+                    for l in list(al.links): m.node_tree.links.remove(l)
+                    al.default_value = 1.0
+            print("MAT", name, m.name)
+    acts = [x.name for x in bpy.data.actions]; print("ACTIONS", name, acts)
+    walk = next((x for x in bpy.data.actions if "walk" in x.name.lower()), None)
+    if arm and walk:
+        if not arm.animation_data: arm.animation_data_create()
+        arm.animation_data.action = walk
+        try:
+            if getattr(walk, "slots", None) and len(walk.slots): arm.animation_data.action_slot = walk.slots[0]
+        except Exception as e: print("slot", e)
+    f0, f1 = (walk.frame_range if walk else (1, 1)); print("RANGE", name, f0, f1, scn.render.fps)
+    scn.frame_set(int(f0)); bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get(); pts = []
+    for o in meshes:
+        ev = o.evaluated_get(dg); me = ev.to_mesh(); pts += [ev.matrix_world @ v.co for v in me.vertices]; ev.to_mesh_clear()
+    mn = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts))); mx = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
+    c = (mn + mx) / 2; size = mx - mn; print("BBOX", name, tuple(round(v, 2) for v in size))
+    along_y = size.y > size.x                          # 몸이 y축으로 길면 옆에서 보려고 x쪽에서 본다
+    span = max(size.y if along_y else size.x, size.z) * 1.25
+    cam = bpy.data.cameras.new("cam"); cam.type = "ORTHO"; cam.ortho_scale = span; co = bpy.data.objects.new("cam", cam); scn.collection.objects.link(co); scn.camera = co
+    if along_y: co.location = (c.x + 50, c.y, c.z); co.rotation_euler = (math.radians(90), 0, math.radians(90))
+    else: co.location = (c.x, c.y - 50, c.z); co.rotation_euler = (math.radians(90), 0, 0)
+    cam.clip_end = 500
+    for nm, e, rot, col in (("sun", 3.4, (-35, 15, 0), (1, 1, 1)), ("rim", 1.5, (120, -30, 0), (0.6, 0.85, 1))):
+        L = bpy.data.lights.new(nm, "SUN"); L.energy = e; L.color = col; lo = bpy.data.objects.new(nm, L); scn.collection.objects.link(lo)
+        r = [math.radians(v) for v in rot]; lo.rotation_euler = (r[0], r[1], r[2] + (math.radians(90) if along_y else 0))
+    scn.render.resolution_x, scn.render.resolution_y = 260, 260
+    for i in range(N):
+        ff = f0 + (f1 - f0) * i / N; scn.frame_set(int(ff), subframe=ff - int(ff)); scn.render.filepath = os.path.join(out, "q_%s_%02d.png" % (name.lower(), i)); bpy.ops.render.render(write_still=True)
+print("DONE")
