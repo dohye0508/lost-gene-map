@@ -259,9 +259,12 @@
         if (Math.random() < .5) puff(Math.random() * w, sY + 30 + Math.random() * 80, 2); }
       if (T > 4300 && !st.paper) sheet();
     }
-    function sheet() {                                 // A4 종이가 아래에서 올라와 결과를 보고한다
+    function sheet() {                                 // A0 포스터가 아래에서 올라와 결과를 보고한다
       st.paper = true; if (snd) snd.whoosh();
-      const el = document.createElement('article'); el.className = 'w-paper img'; el.innerHTML = '<img src="img/report.png" alt="결과 보고서">';
+      const el = document.createElement('a'); el.className = 'w-paper img';
+      el.href = 'report.pdf?v=132'; el.target = '_blank'; el.rel = 'noopener'; el.title = '연구 포스터 PDF 확대 보기';
+      el.innerHTML = '<img src="img/poster.webp?v=132" alt="잃어버린 유전자 지도 연구 포스터 · PDF 확대 보기">';
+      el.addEventListener('click', e => e.stopPropagation());
       box.appendChild(el); requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add('on'); }));
     }
     // 돌림판 그림 13방향으로, 가려는 쪽을 향해 몸을 돌리는 고래. o.yaw: 0은 오른쪽, 180은 왼쪽.
@@ -330,3 +333,4 @@
     fit(); enter(0); raf = requestAnimationFrame(frame);
   };
 })();
+
