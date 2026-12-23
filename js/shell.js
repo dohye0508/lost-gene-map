@@ -25,7 +25,7 @@
     rot = rotT = restRot(); layoutFan();
     // 부채는 옆으로 끌어 돌린다. 손을 떼면 미끄러지다 멈춘다.
     let on = false, sx = 0, r0 = 0;
-    fan.addEventListener('pointerdown', e => { if (e.button) return; on = true; dragged = false; sx = e.clientX; r0 = rotT; });
+    fan.addEventListener('pointerdown', e => { if (e.button || home.classList.contains('fresh')) return; on = true; dragged = false; sx = e.clientX; r0 = rotT; });
     window.addEventListener('pointermove', e => {
       if (!on) return; const dx = e.clientX - sx; if (Math.abs(dx) > 8) { dragged = true; home.classList.add('grabbing'); }
       if (dragged) { rotT = APP.clamp(r0 - dx / (cards[0].offsetWidth * .82), 0, P.length - 1); spin(); }

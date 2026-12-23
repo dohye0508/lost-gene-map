@@ -154,7 +154,8 @@ i{font-style:italic}
   box-shadow:0 0 0 10px rgba(245,184,12,.9),0 0 0 20px rgba(228,87,46,.55);animation:pulse 1.8s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 14px rgba(245,184,12,.9),0 0 0 30px rgba(228,87,46,.35)}}
 #home.fresh #fan{opacity:.28}   /* 카드마다가 아니라 묶음 전체를 한 번에 흐리게 해야 겹친 곳이 진해지지 않는다 */
-#home.fresh .card{cursor:default}
+#home.fresh #fan,#home.fresh .card{pointer-events:none;cursor:default}   /* 시작하기 전에는 마우스에 반응하지 않는다 */
+#home.fresh .card:focus-visible{--lift:0px}
 #fan{transition:opacity .4s}
 #home.fresh .card:hover{--lift:0px}
 
