@@ -359,10 +359,11 @@
   window.addEventListener('hashchange', render);
 
   buildHome(); render();
-  /* 첫 화면: 흰 바탕에서 색이 밑에서 차오른 뒤 걷힌다 */
+  /* 심해 오프닝: 이미지와 타이틀이 천천히 등장한 뒤 사라진다 */
   const sp = $('#splash');
   if (sp) {
     if (cur || APP.reduced || location.hash.length > 2) sp.remove();
-    else { const off = () => { sp.classList.add('out'); setTimeout(() => sp.remove(), 1000); }; sp.classList.add('go'); setTimeout(off, 4600); sp.addEventListener('click', off); }
+    else { let closed = false; const off = () => { if (closed) return; closed = true; sp.classList.add('out'); setTimeout(() => sp.remove(), 900); }; sp.classList.add('go'); if (!new URLSearchParams(location.search).has('intro')) setTimeout(off, 4900); sp.addEventListener('click', off); }
   }
 })();
+
