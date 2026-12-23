@@ -411,38 +411,22 @@ i{font-style:italic}
 
 .w-paper.img{padding:0;background:#fff}.w-paper.img img{width:100%;height:100%;display:block}
 
-/* ---------- 심해 오프닝: 이미지에 공간감을 주는 느린 카메라 이동 ---------- */
-#splash{position:fixed;inset:0;z-index:9999;isolation:isolate;background:#040812;color:#f6f1ff;overflow:hidden;cursor:pointer}
-.sp-g{position:absolute;inset:0;background:#040812 url("img/splash-deepsea.webp") center 42%/cover no-repeat;transform:scale(1.035);opacity:0;will-change:transform,opacity}
-#splash.go .sp-g{animation:seaEnter 1.15s ease-out forwards,seaDrift 6s ease-out forwards}
-.sp-g::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(2,5,13,.08) 53%,rgba(2,5,13,.45) 100%);pointer-events:none}
-.sp-copy{position:absolute;left:50%;top:56%;width:min(94vw,1000px);transform:translateX(-50%);text-align:center;pointer-events:none}
-.sp-t{font-family:var(--serif);font-weight:900;font-size:clamp(58px,7.7vw,130px);line-height:1.04;letter-spacing:-.055em;color:#f7f4ff;opacity:0;text-shadow:0 5px 45px #000,0 0 50px rgba(167,112,235,.16)}
-.sp-s{margin-top:clamp(14px,2.5vh,26px);font-size:clamp(15px,1.55vw,24px);font-weight:500;color:#d7d6e7;opacity:0;text-shadow:0 2px 16px #000}
-#splash.go .sp-t{animation:seaText .85s .65s cubic-bezier(.2,.7,.2,1) both}
-#splash.go .sp-s{animation:seaText .65s 1.25s cubic-bezier(.2,.7,.2,1) both}
-.sp-audio{position:absolute;bottom:5vh;left:0;right:0;text-align:center;color:#b8bed0;font-size:clamp(12px,1vw,16px);opacity:0}
-#splash.go .sp-audio{animation:seaText .6s 1.9s both}
-.sp-skip{position:absolute;right:clamp(18px,3vw,50px);top:clamp(18px,3vw,42px);color:#d7d6e7;font-size:14px;border:1px solid rgba(255,255,255,.3);border-radius:30px;padding:8px 15px;background:#03061140;opacity:0}
-#splash.go .sp-skip{animation:seaText .6s .3s both}
-.sp-skip:hover{background:#FFFFFF18;color:white}
-#splash.out{opacity:0;transform:translateY(-3vh);pointer-events:none;transition:opacity .85s ease,transform .85s ease}
-@keyframes seaEnter{to{opacity:1}}
-@keyframes seaDrift{from{transform:scale(1.08)}to{transform:scale(1.015)}}
-@keyframes seaText{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@media(max-width:660px){.sp-g{background-position:50% 40%}.sp-copy{top:51%}.sp-t{font-size:clamp(49px,12vw,90px)}.sp-s{max-width:90%;margin:20px auto 0;line-height:1.6}.sp-audio{bottom:4vh}}
-@media(max-height:500px) and (min-width:661px){.sp-copy{top:45%}.sp-t{font-size:clamp(44px,8vw,80px)}.sp-s{margin-top:12px}.sp-audio{bottom:3vh}}
-@media(prefers-reduced-motion:reduce){.sp-g,.sp-t,.sp-s,.sp-audio,.sp-skip{opacity:1;transform:none}}
+/* ---------- 첫 화면 연출 ---------- */
+#splash{position:fixed;inset:0;z-index:9999;background:#fff;overflow:hidden;display:grid;place-items:center;cursor:pointer}
+.sp-g{position:absolute;inset:0;background:#000;transform:translateY(100%)}
+.sp-g::before{content:"";position:absolute;inset:0;background:url("img/splash-deepsea.webp") center 42%/cover no-repeat;opacity:0}
+#splash.go .sp-g::before{animation:seaLight 1.35s ease-out 1.7s forwards}
+@keyframes seaLight{to{opacity:1}}
+#splash.go .sp-g{animation:spUp 1.25s cubic-bezier(.87,0,.13,1) .45s forwards}
+.sp-t{position:relative;font-family:var(--serif);font-weight:900;font-size:clamp(52px,9vw,150px);line-height:1.08;letter-spacing:-.02em;color:#fff;text-align:center;opacity:0}
+#splash.go .sp-t{animation:rise .7s cubic-bezier(.2,.7,.2,1) 1.25s both}
+#splash.out{transition:transform .95s cubic-bezier(.87,0,.13,1);transform:translateY(-100%)}
+@keyframes spUp{to{transform:none}}
+/* 처음 들어왔을 때만: 제목이 뜬 뒤 0.5초에 소리 안내 */
+.sp-s{position:absolute;left:0;right:0;bottom:9vh;text-align:center;color:#fff;font-size:clamp(18px,1.6vw,26px);font-weight:600;opacity:0}
+#splash.go .sp-s{animation:rise .6s cubic-bezier(.2,.7,.2,1) 2.45s both}
+.sp-t{text-shadow:0 0 18px rgba(255,190,255,.95),0 0 60px rgba(226,75,255,.95),0 0 120px rgba(110,50,255,.9);z-index:1}
+.sp-s{z-index:1;color:#E9D4FF}
+@media(max-width:600px){.sp-s{padding:0 18px;word-break:keep-all}}
+@media(max-height:490px) and (orientation:landscape){.sp-t{font-size:min(9vw,23vh)}.sp-s{bottom:6vh}}
 .h-report{display:inline-block;margin-top:8px;font-size:14px;text-decoration:none;border-bottom:1px solid currentColor;font-weight:700}
-/* 결과 보고서: 확대하지 않아도 읽을 수 있는 HTML 본문과 인쇄용 PDF */
-#wrap.report-open{cursor:auto!important}
-#wrap .w-report{position:absolute;inset:clamp(8px,2.4vh,24px) auto;width:min(1040px,96vw);left:50%;transform:translate(-50%,105vh);display:flex;flex-direction:column;overflow:hidden;background:#f7f6f2;box-shadow:0 32px 80px #0009;color:#111214;transition:transform .9s cubic-bezier(.16,1,.3,1);cursor:auto;border-radius:9px}
-#wrap .w-report.on{transform:translate(-50%,0)}
-#wrap .report-toolbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px clamp(12px,2.5vw,24px);background:#111b2c;color:#f7f6f2}
-#wrap .report-toolbar strong{font-size:clamp(14px,1.6vw,20px)}
-#wrap .report-toolbar-actions{display:flex;gap:8px;align-items:center}
-#wrap .report-toolbar a,#wrap .report-toolbar button{font-size:14px;font-weight:700;padding:8px 12px;color:#f7f6f2;border:1px solid #ffffff50;border-radius:5px;text-decoration:none;white-space:nowrap}
-#wrap .report-toolbar a:hover,#wrap .report-toolbar button:hover{background:#ffffff18}
-#wrap .report-toolbar a:focus-visible,#wrap .report-toolbar button:focus-visible{outline:2px solid #f5b80c}
-#wrap .w-report iframe{border:0;flex:1;min-height:0;width:100%;background:#f7f6f2}
-@media(max-width:520px){#wrap .report-toolbar{gap:6px;padding:10px}#wrap .report-toolbar a,#wrap .report-toolbar button{font-size:12px;padding:7px 9px}}

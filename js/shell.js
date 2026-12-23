@@ -359,11 +359,12 @@
   window.addEventListener('hashchange', render);
 
   buildHome(); render();
-  /* 심해 오프닝: 이미지와 타이틀이 천천히 등장한 뒤 사라진다 */
+  /* 심해 오프닝: 아래에서 올라온 뒤 심해가 밝아진다 */
   const sp = $('#splash');
   if (sp) {
     if (cur || APP.reduced || location.hash.length > 2) sp.remove();
-    else { let closed = false; const off = () => { if (closed) return; closed = true; sp.classList.add('out'); setTimeout(() => sp.remove(), 900); }; sp.classList.add('go'); if (!new URLSearchParams(location.search).has('intro')) setTimeout(off, 4900); sp.addEventListener('click', off); }
+    else { let closed = false; const off = () => { if (closed) return; closed = true; sp.classList.add('out'); setTimeout(() => sp.remove(), 1000); }; sp.classList.add('go'); if (!new URLSearchParams(location.search).has('intro')) setTimeout(off, 4900); sp.addEventListener('click', off);
+      sp.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); off(); } }); }
   }
 })();
 
