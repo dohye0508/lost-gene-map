@@ -43,7 +43,9 @@ pec = part((0.20, 0.05, 0.10), (0.30, -0.33, -0.20), skin, 24); pec.rotation_eul
 dorsal = part((0.15, 0.03, 0.14), (-0.12, 0, 0.36), skin, 24)
 for v in dorsal.data.vertices: v.co.x -= (v.co.z - 0.36) * 0.9
 eye = part((0.034, 0.034, 0.034), (0.70, -0.262, 0.05), dark, 12)
-objs = [body, fluke, pec, dorsal, eye]
+pec2 = part((0.20, 0.05, 0.10), (0.30, 0.33, -0.20), skin, 24); pec2.rotation_euler = (0, math.radians(25), 0)   # 반대쪽 지느러미와 눈. 고래를 돌려 보려면 양쪽이 다 있어야 한다.
+eye2 = part((0.034, 0.034, 0.034), (0.70, 0.262, 0.05), dark, 12)
+objs = [body, fluke, pec, dorsal, eye, pec2, eye2]
 base = {o.name: [v.co.copy() for v in o.data.vertices] for o in objs}
 scn.render.resolution_x, scn.render.resolution_y = 416, 208
 N = 12
@@ -55,6 +57,21 @@ for f in range(N):
             v.co.x, v.co.y, v.co.z = b.x, b.y, b.z + 0.34 * u * u * math.sin(ph - u * 1.6)
         o.data.update()
     scn.render.filepath = out + "/whale_%02d.png" % f; bpy.ops.render.render(write_still=True)
+
+# ---- 돌림판: 카메라를 고래 둘레로 15도씩 돌려 가며 찍는다. 0은 오른쪽을 보는 옆모습, 6은 정면, 12는 왼쪽을 보는 옆모습.
+for yi in range(13):
+    th = math.radians(15 * yi)
+    co.location = (-0.08 * math.cos(th) + 10 * math.sin(th), -0.08 * math.sin(th) - 10 * math.cos(th), 0); co.rotation_euler = (math.radians(90), 0, th)
+    so.rotation_euler = (math.radians(-35), math.radians(15), th)
+    for f in range(6):
+        ph = 2 * math.pi * f / 6
+        for o in objs:
+            for v, b in zip(o.data.vertices, base[o.name]):
+                u = max(0.0, (0.25 - b.x) / 1.4)
+                v.co.x, v.co.y, v.co.z = b.x, b.y, b.z + 0.34 * u * u * math.sin(ph - u * 1.6)
+            o.data.update()
+        scn.render.filepath = out + "/whale_t%02d_%02d.png" % (yi, f); bpy.ops.render.render(write_still=True)
+co.location = (-0.08, -10, 0); co.rotation_euler = (math.radians(90), 0, 0); so.rotation_euler = (math.radians(-35), math.radians(15), 0)
 
 # ---- 유전자 조각: 모서리가 둥근 육면체
 for o in objs: o.hide_render = True

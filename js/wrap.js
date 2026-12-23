@@ -70,7 +70,7 @@
   const B3 = 'img/b3d/', seq = (n, c) => Array.from({ length: c }, (_, i) => { const im = new Image(); im.src = B3 + n + '_' + String(i).padStart(2, '0') + '.png'; return im; });
   const one = n => { const im = new Image(); im.src = B3 + n + '.png'; return im; }, ok = im => im && im.complete && im.naturalWidth > 0;
   let IM = null;
-  const load = () => IM || (IM = { jelly: seq('jelly', 12), seal: seq('seal', 8), land: [seq('q_cow', 24), seq('q_horse', 24), seq('q_zebra', 24)], fish: seq('fish', 8), gok: seq('gene_ok', 8), gbad: seq('gene_bad', 8), q: seq('qmark', 12), kelp: seq('kelp', 12),
+  const load = () => IM || (IM = { wt: Array.from({ length: 13 }, (_, i) => seq('whale_t' + String(i).padStart(2, '0'), 6)), jelly: seq('jelly', 12), seal: seq('seal', 8), land: [seq('q_cow', 24), seq('q_horse', 24), seq('q_zebra', 24)], fish: seq('fish', 8), gok: seq('gene_ok', 8), gbad: seq('gene_bad', 8), q: seq('qmark', 12), kelp: seq('kelp', 12),
     far: [one('rock_far_dark'), one('rock_far_lit')], near: [one('rock_near_dark'), one('rock_near_lit')] });
 
   // 소리: 톱니파 세 개를 겹치고 필터를 천천히 열어 금관처럼 부풀게 한다
@@ -264,6 +264,15 @@
       const el = document.createElement('article'); el.className = 'w-paper img'; el.innerHTML = '<img src="img/report.png" alt="결과 보고서">';
       box.appendChild(el); requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add('on'); }));
     }
+    // 돌림판 그림 13방향으로, 가려는 쪽을 향해 몸을 돌리는 고래. o.yaw: 0은 오른쪽, 180은 왼쪽.
+    function whale3(o, tx, ty, x, y, s, t) {
+      const dx = tx - x, dy = ty - y; if (o.yaw == null) o.yaw = 0; if (Math.abs(dx) > s * .5) o.face = dx > 0 ? 0 : 180;
+      o.yaw += ((o.face || 0) - o.yaw) * .06; const yi = Math.max(0, Math.min(12, Math.round(o.yaw / 15))), im = I.wt[yi][Math.floor(t * .008 + x * .01) % 6];
+      const c = Math.cos(o.yaw * Math.PI / 180), pit = Math.max(-.6, Math.min(.6, Math.atan2(dy, Math.max(Math.abs(dx), s * 1.2)))) * c;
+      o.pit = (o.pit || 0) + (pit - (o.pit || 0)) * .08;
+      if (!(im && im.complete && im.naturalWidth)) { whale(x, y, s, c < 0 ? -1 : 1); return c < 0 ? -1 : 1; }
+      g.save(); g.translate(x, y); g.rotate(o.pit); g.drawImage(im, -1.45 * s, -.72 * s, 2.9 * s, 1.45 * s); g.restore(); return c < 0 ? -1 : 1;
+    }
     function animal(sp, i, x, y, s, t) { const kd = kind(sp); if (kd === 2) whale(x, y, s * .62, 1); else if (kd === 1) spr(I.seal, t * .008 + i, x, y, s * .8); else spr(I.land[i % 3], t * .014 + i * .37, x, y, s * 1.2, true); }
     function frame(t) {
       raf = requestAnimationFrame(frame); const dt = Math.min(50, t - last || 16); last = t; const T = t - ts, U = Math.min(w, hh);
@@ -272,8 +281,8 @@
       const cx = w / 2, cy = hh * .42;
       if (k === 0) {                                   // 고래 한 마리가 빛을 따라 헤엄친다
         whale(w * (.2 + ((t * .00003) % 1) * .9), hh * .2, U * .035, 1, .35); whale(w * (1.05 - ((t * .00002 + .4) % 1) * 1.2), hh * .6, U * .05, -1, .3);
-        st.wy = st.wy == null ? cy : st.wy; st.wx += (lx - U * .1 - st.wx) * .018; st.wy += (ly - st.wy) * .02;
-        const y = st.wy + Math.sin(t * .0012) * 18; whale(st.wx, y, U * .17, 1); if (Math.random() < .18) puff(st.wx + U * .2, y - U * .05, 1);
+        st.wy = st.wy == null ? cy : st.wy; st.wx += (lx - st.wx) * .018; st.wy += (ly - st.wy) * .02;
+        const y = st.wy + Math.sin(t * .0012) * 18, sd = whale3(st, lx, ly, st.wx, y, U * .17, t); if (Math.random() < .18) puff(st.wx + sd * U * .2, y - U * .05, 1);
       } else if (k === 1) {                            // 273종이 모여든다
         const P = disc(nS, U * .37), order = SP.map((_, i) => i).sort((a, b) => P[a][1] - P[b][1]);
         order.forEach(i => { const sp = SP[i], u = ease((T - 200 - i * 6) / 1500), a0x = cx + Math.cos(i * 2.1) * w * .9, a0y = cy + Math.sin(i * 2.1) * hh * .9;
@@ -305,7 +314,7 @@
       } else if (k === 5) {                            // 어둠 속 물음표: 빛이 닿아야 보인다
         for (let i = 0; i < 40; i++) { const x = ((rnd(i) * w + t * .012 * (rnd(i + 9) - .5)) % w + w) % w, y = rnd(i + 200) * hh * .72 + Math.sin(t * .0008 + i) * 22, n = near(x, y, 280); if (n > 0) spr(I.q, t * .006 + i * 1.7, x, y, U * .16 * (.5 + n * .8), false, n); }
       } else if (k === 6) {                            // 고래 떼가 빛을 따라온다
-        st.pod.forEach((p, j) => { const tx = lx - 60 - (j % 3) * U * .16 - Math.floor(j / 3) * 40, ty = ly + (Math.floor(j / 3) - 1) * U * .17 + Math.sin(t * .0013 + j) * 14; p.vx += (tx - p.x) * .0009 * dt; p.vy += (ty - p.y) * .0009 * dt; p.vx *= .93; p.vy *= .93; p.x += p.vx; p.y += p.vy; whale(p.x, p.y, U * (.05 + (j % 3) * .012), 1); if (Math.random() < .03) puff(p.x + 30, p.y - 10, 1); });
+        st.pod.forEach((p, j) => { const bk = p.face === 180 ? -1 : 1, tx = lx - bk * (60 + (j % 3) * U * .16 + Math.floor(j / 3) * 40), ty = ly + (Math.floor(j / 3) - 1) * U * .17 + Math.sin(t * .0013 + j) * 14; p.vx += (tx - p.x) * .0009 * dt; p.vy += (ty - p.y) * .0009 * dt; p.vx *= .93; p.vy *= .93; p.x += p.vx; p.y += p.vy; const sd = whale3(p, lx, ly, p.x, p.y, U * (.05 + (j % 3) * .012), t); if (Math.random() < .03) puff(p.x + sd * 30, p.y - 10, 1); });
       }
       bubbles(t, dt); if (!ENV[k]) front(t); light(t); cap.style.display = k === 7 ? 'none' : '';
       if (k === 2) { g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'top'; g.font = '700 ' + Math.round(U * .11) + 'px Georgia, serif'; g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 18; g.fillText(fmt(st.count || 0), cx, hh * .03); g.shadowBlur = 0; }
