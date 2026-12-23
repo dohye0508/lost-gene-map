@@ -252,7 +252,7 @@
     };
     $('.p-help', root).addEventListener('click', intro);
     intro();
-    document.title = p.title.join(' ') + ' | 잃어버린 유전자 지도';
+    document.title = p.title.join(' ') + ' | 해양 포유류의 잃어버린 유전자 지도';
   }
   const outQ = t => 1 - (1 - t) * (1 - t);
   function dropCover() { if (cover) { cover.remove(); cover = null; } cards.forEach(c => { c.style.visibility = ''; }); }
