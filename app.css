@@ -465,6 +465,12 @@ i{font-style:italic}
   :is([data-id=seq],[data-id=taste]) .p-relief::before {
     top:calc(var(--inset) / 2 - min(4cqh,0.7 * var(--inset)));
   }
+  [data-id=repeat] .p-relief::before {
+    top:calc(var(--inset) / 2 - min(2cqh,0.35 * var(--inset)));
+  }
+  :is([data-id=taste],[data-id=repeat]) .p-relief::before {
+    width:calc(0.97 * min(94cqw,1.52 * (100cqh - var(--inset))));
+  }
   /* Correct for transparent borders so that the visible ink is centered. */
   [data-id=smell] .p-relief {--relief:url("img/nile.webp");--scale:1.0397,1.0393;--shift-x:-0.07%;--shift-y:0.09%}
   [data-id=dive] .p-relief {--relief:url("img/nile-dive.webp");--scale:1.3990,1.0480;--shift-x:0.00%;--shift-y:-0.87%}
