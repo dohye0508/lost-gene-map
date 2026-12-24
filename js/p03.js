@@ -27,7 +27,7 @@ APP.register({
         ? `꼬리표까지 읽으면 고래가 함께 잃은 유전자는 ${fmt(loss.n_annotation_based)}개가 아니라 ${fmt(loss.n_clean_based)}개예요.` : null,
       '꼬리표는 글자가 망가졌다는 뜻이에요. 기능이 없다는 실험 증거는 아니에요. 그림에서 깨진 점의 자리는 임의로 정했어요.',
     ]);
-    if (!ctx.reduced) ctx.hint('문질러서 읽기', 'tr');
+    ctx.hint('문질러서 읽기', 'tr');
     const pill = art.querySelector('.p-pill');
 
     // 깨진 점의 자리. 씨앗이 같으면 언제 열어도 같은 그림이다.
@@ -140,6 +140,7 @@ APP.register({
     function draw(t) {
       const g = cv.g, { w, h, d, lr } = L, r = d / 2, sw = d >= 14 ? 3 : Math.max(2, d * .22);
       const size = p => {                         // 렌즈 아래에서는 조금 커 보이고, 읽히는 순간 한 번 튄다
+        if (ctx.reduced) return r;
         let s = 1;
         if (lr > 2) { const f = 1 - Math.hypot(p.x - lens.x, p.y - lens.y) / lr; if (f > 0) s += .14 * f * f * (3 - 2 * f); }
         if (p.at) { const q = (t - p.at) / POP; if (q >= 0 && q < 1) s *= p.bad ? 1 + 1.35 * Math.pow(q - 1, 3) + .85 * Math.pow(q - 1, 2) : 1 + .16 * Math.sin(Math.PI * q); }
@@ -164,7 +165,6 @@ APP.register({
     }
 
     show();
-    if (ctx.reduced) readAll(1);
     ctx.onResize(layout);
     ctx.onCleanup(() => { alive = false; });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => {   // 글꼴이 늦게 오면 숫자 높이가 달라진다
@@ -214,7 +214,7 @@ APP.register({
         lens.px = lens.x; lens.py = lens.y;
         if (n) { popEnd = t + POP; show(); if (lens.user) ctx.hintDone(); }
       }
-      const pop = t < popEnd;
+      const pop = !ctx.reduced && t < popEnd;
       if (dirty || pop || popping) { dirty = false; popping = pop; draw(t); }
     });
   },
