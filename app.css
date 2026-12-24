@@ -452,7 +452,7 @@ i{font-style:italic}
     .p-relief {--facts-gap:12px}
   }
   .p-relief::before {
-    content:"";background:var(--ink);opacity:.18;
+    content:"";background:var(--ink);opacity:.05;
     position:relative;top:calc(var(--inset) / 2);
     width:94%;height:calc(100% - var(--inset));
     width:min(94cqw,1.52 * (100cqh - var(--inset)));height:min(100cqh - var(--inset),145cqw);
