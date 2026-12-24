@@ -21,19 +21,26 @@
     }).join('');
     cards = [...fan.querySelectorAll('.card')];
     let dragged = false;
-    cards.forEach(el => el.addEventListener('click', () => { if (!dragged && !home.classList.contains('fresh') && !/^#\/\d/.test(location.hash)) go(+el.dataset.i); }));   // 이미 한 장을 골랐으면 다른 카드는 받지 않는다
+    cards.forEach(el => el.addEventListener('click', () => { if (!home.inert && !dragged && !home.classList.contains('fresh') && !/^#\/\d/.test(location.hash)) go(+el.dataset.i); }));   // 이미 한 장을 골랐으면 다른 카드는 받지 않는다
     rot = rotT = restRot(); layoutFan();
     // 부채는 옆으로 끌어 돌린다. 손을 떼면 미끄러지다 멈춘다.
     let on = false, sx = 0, r0 = 0;
-    fan.addEventListener('pointerdown', e => { if (APP.phone?.matches || e.button || home.classList.contains('fresh')) return; on = true; dragged = false; sx = e.clientX; r0 = rotT; });
+    fan.addEventListener('pointerdown', e => { if (home.inert || APP.phone?.matches || e.button || home.classList.contains('fresh')) return; on = true; dragged = false; sx = e.clientX; r0 = rotT; });
     window.addEventListener('pointermove', e => {
-      if (!on) return; const dx = e.clientX - sx; if (Math.abs(dx) > 8) { dragged = true; home.classList.add('grabbing'); }
+      if (!on || home.inert) return; const dx = e.clientX - sx; if (Math.abs(dx) > 8) { dragged = true; home.classList.add('grabbing'); }
       if (dragged) { rotT = APP.clamp(r0 - dx / (cards[0].offsetWidth * .82), 0, P.length - 1); spin(); }
     });
     const end = () => { if (!on) return; on = false; home.classList.remove('grabbing'); setTimeout(() => { dragged = false; }, 60); };
     window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
     window.addEventListener('resize', layoutFan);
-    $('#startBtn').addEventListener('click', () => { store.set('glm-started', '1'); home.classList.remove('fresh'); go(0); });
+    $('#startBtn').addEventListener('click', () => {
+      if (home.inert) return;
+      home.inert = true;
+      end();
+      store.set('glm-started', '1');
+      if (!APP.phone?.matches) home.classList.remove('fresh');
+      go(0);
+    });
     if (!store.get('glm-started')) home.classList.add('fresh');
   }
   function layoutFan() {
@@ -194,6 +201,7 @@
     const p = P[i], root = build(p, i);
     stage.innerHTML = ''; stage.appendChild(root); stage.hidden = false;
     home.inert = true; home.style.visibility = 'hidden';
+    if (store.get('glm-started')) home.classList.remove('fresh');
     cur = { i, ctx: null, root };
     const run = () => {
       if (!cur || cur.root !== root) return;
@@ -255,6 +263,7 @@
       };
       const show = () => {
         kill(); put(pg);
+        if (APP.phone?.matches) page.scrollTop = 0;
         $('.pi-dots', box).innerHTML = pages.map((_, k) => `<i class="${k === pg ? 'on' : ''}"></i>`).join('');
         const lb = $('.pi-livebox', box); if (lb) stopLive = liveDemo(lb, p);
         $('.pi-prev', goEl).style.visibility = pg ? '' : 'hidden'; $('.pi-ok', goEl).textContent = pg < pages.length - 1 ? '다음 →' : '해 보기 →';
@@ -276,6 +285,7 @@
   function open(i) {
     if (cur && cur.i === i) return;
     const my = ++token, p = P[i];
+    home.inert = true;
     dropCover();
     if (APP.phone?.matches && cards[i]) {
       const el = cards[i];
@@ -322,6 +332,7 @@
     token++; teardown(); dropCover();
     stage.hidden = true; stage.innerHTML = ''; flood.classList.remove('on'); home.classList.remove('leaving');
     cards.forEach(c => c.classList.remove('picked'));
+    if (store.get('glm-started')) home.classList.remove('fresh');
     home.inert = false; home.style.visibility = ''; document.title = baseTitle;
     rotT = restRot(); spin();
   }
@@ -374,7 +385,7 @@
   window.addEventListener('keydown', e => {
     const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA')) return;
     if (e.key === 'Escape') { if (!about.hidden) closeAbout(); else if (cur) goHome(); return; }
-    if (!about.hidden) return;
+    if (!about.hidden || (home.inert && !cur)) return;
     if (e.key === 'ArrowRight') { if (!cur) go(0); else if (cur.i < P.length - 1) go(cur.i + 1); }
     if (e.key === 'ArrowLeft' && cur && cur.i > 0) go(cur.i - 1);
   });

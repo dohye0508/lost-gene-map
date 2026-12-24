@@ -58,7 +58,8 @@ APP.register({
     function layout(w, h) {
       cv.fit(); const short = APP.phone?.matches && h < 350;
       const top = short ? 69 : Math.max(read.offsetTop + read.offsetHeight, 100) + 34; mapY = h - 40; rx = w / 2;
-      p = clamp(Math.min(w / 40, (mapY - top) / 18.2), short ? 4 : 9, 24); sh = 8 * p; S = 9 * p;
+      p = APP.phone?.matches ? clamp(Math.min(w / 19, (mapY - top) / 22), 3, 21)
+        : clamp(Math.min(w / 40, (mapY - top) / 18.2), 9, 24); sh = 8 * p; S = 9 * p;
       yD = top + sh / 2; yM = yD + sh / 2 + .66 * S; yA = yM + .36 * S + p * 2.1;
       oc.width = Math.round(w * cv.dpr); oc.height = Math.round(sh * cv.dpr);
       limits(); tpos = clamp(tpos, lo, hi); if (!pos) pos = tpos = lo;

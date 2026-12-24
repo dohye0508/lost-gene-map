@@ -164,3 +164,50 @@ button,a {touch-action:manipulation}
   .h-report {padding:3px 0}
   #home .h-swipe {font-size:12px}
 }
+
+/* Keep credits aligned even on short screens. */
+.h-credit {position:relative;inset:auto;padding-right:108px;font-size:clamp(11px,3.25vw,14px)}
+.h-report {position:absolute;inset:50% 0 auto auto;transform:translateY(-50%);font-size:13px;padding:7px 0}
+.h-credit br:last-of-type {display:none}
+#home[inert] #fan {overflow:hidden}
+#home.fresh #fan {opacity:1;justify-content:center;overflow:hidden}
+#home.fresh #fan .card {display:none;margin:0}
+#home.fresh #fan .card:nth-child(-n+3) {display:flex;position:absolute;--w:min(44vw,51cqh)}
+#home.fresh #fan .card:first-child {z-index:4!important}
+#home.fresh #fan .card:nth-child(2) {transform:translate(-38%,5%) rotate(-13deg);transform-origin:center;z-index:2!important}
+#home.fresh #fan .card:nth-child(3) {transform:translate(38%,5%) rotate(13deg);transform-origin:center;z-index:3!important}
+#home.fresh #fan .c-key {font-size:calc(var(--w)*.08)}
+#home.fresh #startBtn {width:min(82%,340px);box-shadow:none;margin:0;font-size:20px}
+#home.fresh #fan .card {transition:none}
+.piece[data-id=unseen] .p-body .chips {max-width:100%}
+.piece[data-id=smell] .p-body .cap {overflow-wrap:anywhere;line-height:1.5}
+.piece[data-id=smell] .p-body .big {margin-bottom:4px}
+.piece[data-id=taste] .p-body .p-art>.chip {top:0;right:0!important}
+@media(orientation:portrait) {
+  .pi-card .pi-page {overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+  .pi-page .pi-side {display:contents}
+  .pi-page .pi-fig {height:clamp(148px,27dvh,305px)}
+  .pi-page.pg1 .pi-fig {height:clamp(198px,34dvh,330px);margin-inline:10px}
+  .pi-page.pg2 .pi-fig {height:clamp(125px,22dvh,230px)}
+  .pi-page .pi-txt {overflow:visible;padding:16px 18px}
+  .pi-page .pi-go {position:sticky;bottom:0;background:var(--paper);z-index:4}
+  .pi-card .pi-page {display:flex;flex-direction:column}
+  .pi-page .pi-fig {flex:none}
+  .pi-page .pi-txt {flex:1 0 auto}
+  .pi-page .pi-go {flex:none}
+}
+@media(orientation:landscape) {
+  .h-credit {padding:0;font-size:11px}
+  .h-report {position:static;transform:none;padding:3px 0}
+  .h-credit br:last-of-type {display:inline}
+  #home.fresh #fan .card:nth-child(-n+3) {--w:min(23vw,53cqh)}
+  .p-rail .p-claim {overflow:visible;max-height:none}
+  .piece[data-id=seq] .p-body .p-pill,.piece[data-id=repeat] .p-body .p-pill,.piece[data-id=dive] .p-body .p-pill,.piece[data-id=unseen] .p-body .p-pill {display:none}
+  .piece[data-id=taste] .p-body .p-art>.chip {top:-46px;right:65px!important}
+  .piece[data-id=unseen] .p-body .p-art .cap {font-size:12px}
+  .piece[data-id=unseen] .p-body .chip {padding-inline:7px!important;font-size:12px;height:36px}
+}
+#home.fresh[inert] #startBtn {visibility:hidden}
+.piece:is([data-id=seq],[data-id=unseen]) .p-body .p-pill {display:none}
+.piece[data-id=seq] .p-body .p-art>.lab.dim {font-size:11px}
+.piece[data-id=unseen] .p-body .p-art .chip {padding-inline:8px!important}

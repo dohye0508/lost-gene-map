@@ -25,7 +25,7 @@ APP.register({
     const read = ctx.el('div', '', '<div class="mid"></div><div class="cap"></div>');
     ctx.tip(read); const BC = ['#E8457A', '#2D6BE0', '#12956A'];
     const cv = ctx.canvas(), SANS = '"Pretendard Variable", Pretendard, sans-serif';
-    let hov = -1, L = null, auto = !ctx.reduced, t0 = 0;
+    let hov = APP.phone?.matches ? -2 : -1, L = null, auto = !ctx.reduced, t0 = 0;
     function say(j) {
       if (j === hov) return; hov = j;
       if (j < 0) { read.firstChild.textContent = '줄 하나를 골라 보세요'; read.lastChild.textContent = '검정 = 없음 · 주황 = 깨짐 · 흰색 = 멀쩡함'; return; }

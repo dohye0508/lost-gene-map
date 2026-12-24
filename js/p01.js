@@ -54,14 +54,24 @@ APP.register({
     function layout(w, h) {
       cv.fit();
       top = read.offsetHeight + 8;
+      if (APP.phone?.matches) {
+        top = Math.max(top, Math.min(90, h * .32));
+        placed = false;
+      }
       R = Math.max(40, Math.min(w * .46, (h - top - bot) * .5));
       const c = R / Math.sqrt(maxN); dot = clamp(c * .52, 1.1, 4);
       for (let k = 0; k < maxN; k++) { const r = c * Math.sqrt(k + .5), a = k * GA; ox[k] = r * Math.cos(a); oy[k] = r * Math.sin(a); }
-      if (!placed) { placed = true; tx = cx = w * .08; ty = cy = top + (h - top - bot) / 2; for (let k = 0; k < maxN; k++) { px[k] = cx + ox[k]; py[k] = cy + oy[k]; al[k] = 1; } }
+      if (!placed) { placed = true; tx = cx = APP.phone?.matches ? w / 2 : w * .08; ty = cy = top + (h - top - bot) / 2; for (let k = 0; k < maxN; k++) { px[k] = cx + ox[k]; py[k] = cy + oy[k]; al[k] = 1; } }
     }
     function aim(x, y) {
       const w = cv.w, h = cv.h; if (!w) return;
       setIdx(clamp(x / w, 0, 1) * (N - 1));
+      if (APP.phone?.matches) {
+        const radius = R * Math.sqrt(count / maxN) + 2;
+        tx = clamp(x, radius, w - radius);
+        ty = clamp(y, top + radius, h - bot - radius);
+        return;
+      }
       tx = clamp(x, 0, w); ty = clamp(y, top + 20, h - bot - 10);
     }
     function frame(t) {
@@ -73,6 +83,9 @@ APP.register({
       }
       cx += (tx - cx) * .2; cy += (ty - cy) * .2;
       g.clearRect(0, 0, w, h);
+      if (APP.phone?.matches) {
+        g.save(); g.beginPath(); g.rect(0, top - 3, w, h - top - bot + 3); g.clip();
+      }
       g.fillStyle = ctx.piece.ink || '#fff';
       g.beginPath();
       for (let k = 0; k < count; k++) {           // 남은 유전자: 커서를 따라온다. 바깥 점일수록 늦게.
@@ -92,6 +105,7 @@ APP.register({
       }
       g.globalAlpha = 1;
       for (let k = count; k < maxN; k++) { if (al[k] > .02) { vy[k] += .12; py[k] += vy[k]; al[k] *= .955; } }
+      if (APP.phone?.matches) g.restore();
       // 고래가 시작되는 자리
       const sx = w * (N - run - .5) / (N - 1);
       g.globalAlpha = .6; g.fillRect(sx, h - bot + 4, w - sx, 3); g.globalAlpha = 1;
