@@ -130,7 +130,7 @@
     root.innerHTML =
       `<header class="p-head"><button class="p-home" aria-label="목록으로">←</button><span class="p-no">${p.no}</span>` +
       `<h1 class="p-title">${esc(p.title.join(' '))}</h1><button class="p-help">설명 다시 보기</button></header>` +
-      `<div class="p-body"><div class="p-rail"><h2 class="p-claim"></h2><ul class="p-facts"></ul></div><div class="p-art"></div></div>` +
+      `<div class="p-body"><div class="p-rail"><h2 class="p-claim"></h2><div class="p-relief" aria-hidden="true"></div><ul class="p-facts"></ul></div><div class="p-art"></div></div>` +
       `<footer class="p-foot"><button class="p-factbtn" aria-expanded="false">사실 보기</button><span class="p-sp"></span>` +
       `<button class="p-prev" aria-label="이전 작품"${i ? '' : ' disabled style="visibility:hidden"'}>←</button>` +
       `<span class="p-count">${i + 1} / ${P.length}</span>` +
