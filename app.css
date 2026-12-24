@@ -438,3 +438,21 @@ i{font-style:italic}
 .h-top h1{font-size:min(4.55vw,82px);letter-spacing:-.045em;max-width:calc(100% - 236px);word-break:keep-all}
 .h-top h1 span{white-space:nowrap}
 @media(max-width:820px){.h-top h1{font-size:min(8.5vw,6.4vh,56px);max-width:none}.h-top h1 span{display:block}.sp-t{font-size:min(10vw,15vh)}}
+
+/* Side-panel ornament occupies only the leftover space between claim and facts. */
+@media (min-width:821px) and (min-height:541px) {
+  .piece[data-layout=side] .p-rail > .p-claim {order:-1}
+  .piece[data-layout=side] .p-rail:has(.p-facts li)::before {
+    content:"";flex:1 1 0;min-height:0;pointer-events:none;transform:scale(.88);
+    background:var(--ink);opacity:.18;
+    -webkit-mask:var(--relief) center / contain no-repeat;
+    mask:var(--relief) center / contain no-repeat;
+  }
+  [data-id=smell] {--relief:url("img/nile.webp")}
+  [data-id=dive] {--relief:url("img/nile-dive.webp")}
+  [data-id=hidden] {--relief:url("img/nile-hidden.webp")}
+  [data-id=seq] {--relief:url("img/nile-seq.webp")}
+  [data-id=taste] {--relief:url("img/nile-taste.webp")}
+  [data-id=repeat] {--relief:url("img/nile-repeat.webp")}
+  [data-id=map] {--relief:url("img/nile-map.webp")}
+}
