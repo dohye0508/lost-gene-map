@@ -65,7 +65,7 @@ APP.register({
       limits(); tpos = clamp(tpos, lo, hi); if (!pos) pos = tpos = lo;
     }
     function setRead(n, done) {
-      const key = n * 2 + (done ? 1 : 0); if (key === shown) return; shown = key; big.textContent = fmt(n); if (APP.sfx && n > (setRead.n || 0)) APP.sfx.soft([12, 14, 16, 19, 21][n % 5]); setRead.n = n;   // 아미노산이 하나 붙을 때마다 작은 소리
+      const key = n * 2 + (done ? 1 : 0); if (key === shown) return; shown = key; big.textContent = fmt(n); if (!ctx.root.classList.contains('pi-live') && APP.sfx && n > (setRead.n || 0)) APP.sfx.soft([12, 14, 16, 19, 21][n % 5]); setRead.n = n;   // 아미노산이 하나 붙을 때마다 작은 소리
       cap.innerHTML = done ? (early ? `칸에서 끊겼다 <span class="dim">· 원래 ${fmt(full)}칸</span>` : '칸을 끝까지 읽었다') : `<span class="dim">전체 ${fmt(full)}칸 가운데</span>`;
       range.value = n; range.setAttribute('aria-valuetext', `코돈 ${n}`);
     }

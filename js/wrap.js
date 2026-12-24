@@ -33,7 +33,7 @@
     const on = () => { if (ac) return true; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false; ac = new AC(); out = ac.createGain(); out.gain.value = .55; out.connect(ac.destination); return true; };
     const PENT = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
     function pluck(semi, vol, when) {                  // 사인파에 배음 하나, 빠르게 사라진다
-      if (!ac || box) return; const t = ac.currentTime + (when || 0), f = 392 * Math.pow(2, semi / 12);
+      if (!ac || box || document.querySelector('.pi-page.pg1')) return; const t = ac.currentTime + (when || 0), f = 392 * Math.pow(2, semi / 12);
       [[1, 1], [3, .22]].forEach(([m, a]) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = f * m; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol * a, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + (m === 1 ? .5 : .14)); o.connect(g); g.connect(out); o.start(t); o.stop(t + .55); });
     }
     const quiet = gap => { const n = performance.now(); if (n - lastT < gap) return true; lastT = n; return false; };
@@ -42,16 +42,16 @@
     function pop() { if (!ac || box) return; const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(340, t); o.frequency.exponentialRampToValueAtTime(110, t + .11); g.gain.setValueAtTime(.3, t); g.gain.exponentialRampToValueAtTime(.0001, t + .14); o.connect(g); g.connect(out); o.start(t); o.stop(t + .16); }
     function swish() { if (!ac || box) return; if (!nb) { nb = ac.createBuffer(1, ac.sampleRate * .5, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
       const t = ac.currentTime, n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); n.buffer = nb; f.type = 'bandpass'; f.Q.value = 1.1; f.frequency.setValueAtTime(500, t); f.frequency.exponentialRampToValueAtTime(3000, t + .26); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.16, t + .1); g.gain.exponentialRampToValueAtTime(.0001, t + .32); n.connect(f); f.connect(g); g.connect(out); n.start(t); n.stop(t + .35); }
-    document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button, .chip, [role=button]'); if (!b) return; on(); pop(); if (/다음|이전|결과|처음/.test(b.textContent) || b.classList.contains('card')) swish(); }, true);
+    document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button, .chip, [role=button]'); if (!b || b.closest('.pi-live, .pg1, .pg0 .pi-ok, .pg2 .pi-prev')) return; on(); pop(); if (/다음|이전|결과|처음/.test(b.textContent) || b.classList.contains('card')) swish(); }, true);
     // 그림 위에서는 마우스 자리가 곧 음높이다. 문항마다 축이 다르다: 02는 위아래, 06은 돌아가는 각도, 나머지는 좌우
     const IDS = ['smell', 'dive', 'hidden', 'seq', 'taste', 'repeat', 'unseen', 'map']; let lastIdx = -1, widx = 5;
     const idxAt = (e, a) => { const r = a.getBoundingClientRect(), id = IDS[(+location.hash.slice(2) || 1) - 1], fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
       const f = id === 'dive' ? 1 - fy : id === 'repeat' ? (Math.atan2(fx - .5, .5 - fy) / (Math.PI * 2) + 1) % 1 : fx; return Math.max(0, Math.min(10, Math.floor(f * 11))); };
     document.addEventListener('pointermove', e => {
-      const a = e.target.closest && e.target.closest('.p-art'); if (!a) return; const k = idxAt(e, a); if (k === lastIdx || quiet(70)) return; lastIdx = widx = k; pluck(PENT[k], .06);
+      const a = e.target.closest && e.target.closest('.p-art'); if (!a || a.closest('.pi-live')) return; const k = idxAt(e, a); if (k === lastIdx || quiet(70)) return; lastIdx = widx = k; pluck(PENT[k], .06);
     }, true);
     document.addEventListener('wheel', e => {          // 스크롤로 움직이는 문항: 굴리는 쪽으로 한 음씩
-      const a = e.target.closest && e.target.closest('.p-art'); if (!a || quiet(70)) return; on(); const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; widx = Math.max(0, Math.min(10, widx + (d > 0 ? 1 : -1))); pluck(PENT[widx], .06);
+      const a = e.target.closest && e.target.closest('.p-art'); if (!a || a.closest('.pi-live') || quiet(70)) return; on(); const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; widx = Math.max(0, Math.min(10, widx + (d > 0 ? 1 : -1))); pluck(PENT[widx], .06);
     }, { capture: true, passive: true });
     const resolve = () => { [[-12, .1], [0, .11], [4, .1], [7, .1], [12, .09]].forEach(([s2, v], i) => pluck(s2, v, i * .05)); };
     document.addEventListener('pointerover', e => { const c = e.target.closest && e.target.closest('.card'); if (c && !(e.relatedTarget && c.contains(e.relatedTarget))) pluck(PENT[(+c.dataset.i || 0) % 11], .09); });
@@ -62,6 +62,7 @@
   const mk = APP.makeCtx;
   APP.makeCtx = function () {                          // 문장이 바뀔 때와 첫 조작에 성공했을 때 소리
     const c = mk.apply(this, arguments), cl = c.claim, hd = c.hintDone; let n = 0, done = false, last = '';
+    if (c.root.classList.contains('pi-live')) return c;
     c.claim = html => { cl(html); if (html !== last && n++ > 0) SFX.resolve(); last = html; };
     c.hintDone = () => { if (!done) { done = true; SFX.resolve(); } hd(); };
     return c;
